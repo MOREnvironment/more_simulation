@@ -3,7 +3,7 @@ from unittest.mock import Mock, call
 import pytest
 
 from more_simulation import simulation as module
-from rpp_py.lifecycle import CallbackResult, DeactivationResult, LifecycleError
+from rpp_py.lifecycle import CallbackResult, LifecycleError
 
 
 @pytest.fixture
@@ -11,7 +11,7 @@ def context(monkeypatch):
     context = Mock()
     context.configure.return_value = CallbackResult()
     context.activate.return_value = CallbackResult()
-    context.deactivate.return_value = DeactivationResult()
+    context.deactivate.return_value = CallbackResult()
     context.cleanup.return_value = CallbackResult()
     context.get_component.return_value = [object()]
     monkeypatch.setattr(module, "DataManager", Mock())

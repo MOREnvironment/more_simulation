@@ -68,7 +68,7 @@ class Simulation:
         try:
             self.rpp_context.get_context().deactivate_subcomponents().require_success(
                 "deactivate simulation components")
-            self.rpp_context.deactivate().result.require_success(
+            self.rpp_context.deactivate().require_success(
                 "deactivate simulation"
             )
         finally:
