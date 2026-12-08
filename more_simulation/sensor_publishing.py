@@ -2,10 +2,10 @@
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from math import cos, sin
 from typing import Any
 
 import casadi as ca
+from more_transformations import quaternion
 import numpy as np
 from geometry_msgs.msg import PoseStamped, TwistStamped
 from rclpy.node import Node
@@ -224,16 +224,7 @@ class SensorPublisher:
         pitch: float,
         yaw: float,
     ) -> tuple[float, float, float, float]:
-        half_roll = roll / 2.0
-        half_pitch = pitch / 2.0
-        half_yaw = yaw / 2.0
-        return (
-            sin(half_roll) * cos(half_pitch) * cos(half_yaw)
-            - cos(half_roll) * sin(half_pitch) * sin(half_yaw),
-            cos(half_roll) * sin(half_pitch) * cos(half_yaw)
-            + sin(half_roll) * cos(half_pitch) * sin(half_yaw),
-            cos(half_roll) * cos(half_pitch) * sin(half_yaw)
-            - sin(half_roll) * sin(half_pitch) * cos(half_yaw),
-            cos(half_roll) * cos(half_pitch) * cos(half_yaw)
-            + sin(half_roll) * sin(half_pitch) * sin(half_yaw),
+        return tuple(
+            float(value)
+            for value in quaternion.to_xyzw(quaternion.from_euler(roll, pitch, yaw))
         )
