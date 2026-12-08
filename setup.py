@@ -33,6 +33,7 @@ setup(
         "matplotlib",
         "more_common>=0.1.0",
         "more_dynamics>=0.1.0",
+        "more_transformations>=1.1.3,<2",
         "numpy",
         "rpp-py>=0.1.0",
         "setuptools",

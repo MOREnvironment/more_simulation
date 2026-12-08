@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from math import asin, atan2
 from pathlib import Path
 
 import numpy as np
 import rclpy
+from more_transformations import angles, quaternion
 from nav_msgs.msg import Odometry
 from rclpy.node import Node
 from rclpy.qos import QoSProfile
@@ -232,10 +232,7 @@ class SimulationPlotter(Node):
                 line.set_data(time, states[:, index])
             self._rescale_axis(self._position_axis)
         if self._orientation_axis is not None:
-            orientation = np.arctan2(
-                np.sin(states[:, 3:6]),
-                np.cos(states[:, 3:6]),
-            )
+            orientation = angles.ssa(states[:, 3:6])  # wrapped to (-pi, pi]
             for index, line in enumerate(self._orientation_lines):
                 line.set_data(time, orientation[:, index])
             self._rescale_axis(self._orientation_axis)
@@ -329,16 +326,8 @@ class SimulationPlotter(Node):
         z: float,
         w: float,
     ) -> tuple[float, float, float]:
-        roll = atan2(
-            2.0 * (w * x + y * z),
-            1.0 - 2.0 * (x * x + y * y),
-        )
-        pitch = asin(float(np.clip(2.0 * (w * y - z * x), -1.0, 1.0)))
-        yaw = atan2(
-            2.0 * (w * z + x * y),
-            1.0 - 2.0 * (y * y + z * z),
-        )
-        return roll, pitch, yaw
+        roll, pitch, yaw = quaternion.to_euler(quaternion.from_xyzw((x, y, z, w)))
+        return float(roll), float(pitch), float(yaw)
 
 
 def main(args: list[str] | None = None) -> None:

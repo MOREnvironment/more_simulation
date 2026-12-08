@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import time
-from math import ceil, cos, sin
+from math import ceil
 from pathlib import Path
 
 import casadi as ca
 import numpy as np
 import rclpy
+from more_transformations import angles, quaternion
 from geometry_msgs.msg import TransformStamped
 from nav_msgs.msg import Odometry
 from rclpy.node import Node
@@ -702,10 +703,7 @@ class SimulationRos(Node):
             self._rescale_axis(self._position_axis)
 
         if self._orientation_axis is not None:
-            orientation = np.arctan2(
-                np.sin(states[:, 3:6]),
-                np.cos(states[:, 3:6]),
-            )
+            orientation = angles.ssa(states[:, 3:6])  # wrapped to (-pi, pi]
             for index, line in enumerate(self._orientation_lines):
                 line.set_data(time, orientation[:, index])
             self._rescale_axis(self._orientation_axis)
@@ -781,18 +779,9 @@ class SimulationRos(Node):
         pitch: float,
         yaw: float,
     ) -> tuple[float, float, float, float]:
-        half_roll = roll / 2.0
-        half_pitch = pitch / 2.0
-        half_yaw = yaw / 2.0
-        return (
-            sin(half_roll) * cos(half_pitch) * cos(half_yaw)
-            - cos(half_roll) * sin(half_pitch) * sin(half_yaw),
-            cos(half_roll) * sin(half_pitch) * cos(half_yaw)
-            + sin(half_roll) * cos(half_pitch) * sin(half_yaw),
-            cos(half_roll) * cos(half_pitch) * sin(half_yaw)
-            - sin(half_roll) * sin(half_pitch) * cos(half_yaw),
-            cos(half_roll) * cos(half_pitch) * cos(half_yaw)
-            + sin(half_roll) * sin(half_pitch) * sin(half_yaw),
+        return tuple(
+            float(value)
+            for value in quaternion.to_xyzw(quaternion.from_euler(roll, pitch, yaw))
         )
 
 
